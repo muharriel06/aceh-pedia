@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#123126"/>
+      <stop offset="100%" stop-color="#1E4D3B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="72%" cy="42%" r="45%">
+      <stop offset="0%" stop-color="#F3B562" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F3B562" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <rect width="600" height="400" fill="url(#glow)"/>
+  <path d="M0 320 Q150 260 320 300 T600 280 L600 400 L0 400 Z" fill="#0C1F17" opacity="0.8"/>
+  <path d="M360 340 Q430 220 520 340 Z" fill="#143326"/>
+  <!-- Stylized Aceh Warrior & Rencong Silhouette -->
+  <circle cx="430" cy="145" r="34" fill="#F3B562" opacity="0.22"/>
+  <path d="M412 132 C412 114 448 114 448 132 L454 152 L406 152 Z" fill="#F3B562"/>
+  <circle cx="430" cy="158" r="18" fill="#FAF5EB" opacity="0.92"/>
+  <path d="M398 280 L414 182 L446 182 L462 280 Z" fill="#0F171E"/>
+  <path d="M418 184 L442 184 L436 245 L424 245 Z" fill="#D49B38" opacity="0.85"/>
+  <!-- Rencong -->
+  <path d="M465 190 L525 130 L515 148 L475 202 Z" fill="#F3B562"/>
+  <circle cx="515" cy="95" r="4" fill="#F3B562" opacity="0.7"/>
+  <circle cx="345" cy="110" r="3" fill="#F3B562" opacity="0.5"/>
+  <circle cx="480" cy="70" r="2.5" fill="#FAF5EB" opacity="0.6"/>
+</svg>

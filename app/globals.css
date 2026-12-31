@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --color-aceh-emerald-950: #0C1F17;
+  --color-aceh-emerald-900: #143326;
+  --color-aceh-emerald-800: #1E4D3B;
+  --color-aceh-emerald-700: #2B664E;
+  --color-aceh-wood-900: #24160E;
+  --color-pill-dark: #101613;
+  --color-lantern-400: #F3B562;
+  --color-gold-500: #D49B38;
+  --color-cream-100: #FAF5EB;
+  --color-success: #4ADE80;
+  --color-danger: #F87171;
+
+  --radius-base: 16px;
+
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+}
+
+@keyframes preloaderBar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 20% 10%, rgba(243, 181, 98, 0.16), transparent 42%),
+      linear-gradient(180deg, #214E3C 0%, #16382B 48%, #0C1F17 100%);
+    color: #FAF5EB;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid #F3B562;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: #F3B562;
+    color: #101613;
+  }
+}

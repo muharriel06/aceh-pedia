@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" fill="none">
+  <defs>
+    <linearGradient id="g5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1A4535"/>
+      <stop offset="100%" stop-color="#0B1F17"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="400" fill="url(#g5)"/>
+  <circle cx="150" cy="150" r="95" fill="#F3B562" fill-opacity="0.2"/>
+  <!-- Masjid Raya Baiturrahman Dome Silhouette -->
+  <path d="M95 210 C95 140 205 140 205 210 Z" fill="#101613"/>
+  <path d="M50 235 C50 185 110 185 110 235 Z" fill="#143326"/>
+  <path d="M190 235 C190 185 250 185 250 235 Z" fill="#143326"/>
+  <rect x="45" y="235" width="210" height="75" fill="#FAF5EB" fill-opacity="0.92"/>
+  <path d="M132 310 L132 265 C132 250 168 250 168 265 L168 310 Z" fill="#143326"/>
+  <line x1="150" y1="115" x2="150" y2="145" stroke="#F3B562" stroke-width="4"/>
+  <rect x="20" y="20" width="260" height="360" rx="18" stroke="#F3B562" stroke-opacity="0.45" stroke-width="3"/>
+</svg>
