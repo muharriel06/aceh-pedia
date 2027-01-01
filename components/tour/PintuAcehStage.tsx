@@ -260,7 +260,7 @@ function makeHistoryPosterTex(p: HistoryPoster): THREE.CanvasTexture {
   ctx.fillText(p.acehWord, 283.5, 650);
   ctx.fillStyle = "#E2EBF0";
   ctx.font = "400 20px sans-serif";
-  ctx.fillText(p.indonesian_textWord, 283.5, 684);
+  ctx.fillText(p.indonesianWord, 283.5, 684);
 
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -290,11 +290,11 @@ function makeWordPosterTex(w: Word, idx: number): THREE.CanvasTexture {
 
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "700 76px sans-serif";
-  ctx.fillText(w.acehnese_text_text, 283.5, 360);
+  ctx.fillText(w.acehnese_text, 283.5, 360);
 
   ctx.fillStyle = "#D6E1E8";
   ctx.font = "500 42px sans-serif";
-  ctx.fillText(w.indonesian_text_text, 283.5, 450);
+  ctx.fillText(w.indonesian_text, 283.5, 450);
 
   ctx.fillStyle = "rgba(255,255,255,0.65)";
   ctx.font = "400 22px sans-serif";
@@ -326,10 +326,10 @@ function makeLabelTex(poster: PosterItem): THREE.CanvasTexture {
     x.fillText(`${poster.data.era} · ${poster.data.category.toUpperCase()}`, 24, 210);
   } else {
     x.font = "600 52px sans-serif";
-    x.fillText(poster.data.acehnese_text_text, 24, 84);
+    x.fillText(poster.data.acehnese_text, 24, 84);
     x.font = "400 38px sans-serif";
     x.fillStyle = "#D6E1E8";
-    x.fillText(poster.data.indonesian_text_text, 24, 148);
+    x.fillText(poster.data.indonesian_text, 24, 148);
     x.font = "400 26px monospace";
     x.globalAlpha = 0.72;
     x.fillText("KOSAKATA BAHASA ACEH", 24, 210);
@@ -1020,7 +1020,7 @@ export default function PintuAcehStage() {
                       {modalPoster.data.acehWord}
                     </p>
                     <p className="text-sm text-slate-200">
-                      Arti: {modalPoster.data.indonesian_textWord}
+                      Arti: {modalPoster.data.indonesianWord}
                     </p>
                   </div>
                 </>
@@ -1035,10 +1035,10 @@ export default function PintuAcehStage() {
                     id="poster-modal-title"
                     className="mt-3 text-4xl font-bold text-white"
                   >
-                    {modalPoster.data.acehnese_text_text}
+                    {modalPoster.data.acehnese_text}
                   </h2>
                   <p className="mt-2 text-xl text-slate-200">
-                    Bahasa Indonesia: {modalPoster.data.indonesian_text_text}
+                    Bahasa Indonesia: {modalPoster.data.indonesian_text}
                   </p>
                 </>
               )}
