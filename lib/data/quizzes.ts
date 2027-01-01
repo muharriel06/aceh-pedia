@@ -21,7 +21,7 @@ export const QUIZ_THEMES: QuizTheme[] = [
     title: "Pahlawan Aceh",
     category: "Pahlawan",
     isNew: true,
-    posterImage: "/images/quiz-pahlawan.svg",
+    posterImage: "/images/quiz-pahlawan.webp",
     questions: [
       {
         id: "kp-1",
@@ -58,7 +58,7 @@ export const QUIZ_THEMES: QuizTheme[] = [
     title: "Meulatang (Hewan)",
     category: "Hewan",
     isNew: false,
-    posterImage: "/images/quiz-hewan.svg",
+    posterImage: "/images/quiz-hewan.webp",
     questions: [
       {
         id: "kh-1",
@@ -95,7 +95,7 @@ export const QUIZ_THEMES: QuizTheme[] = [
     title: "Alam Tanah Rencong",
     category: "Alam",
     isNew: true,
-    posterImage: "/images/quiz-alam.svg",
+    posterImage: "/images/quiz-alam.webp",
     questions: [
       {
         id: "ka-1",
@@ -132,7 +132,7 @@ export const QUIZ_THEMES: QuizTheme[] = [
     title: "Kupi & Kuliner Aceh",
     category: "Kuliner",
     isNew: false,
-    posterImage: "/images/quiz-kuliner.svg",
+    posterImage: "/images/quiz-kuliner.webp",
     questions: [
       {
         id: "kk-1",
@@ -169,7 +169,7 @@ export const QUIZ_THEMES: QuizTheme[] = [
     title: "Sejarah & Masjid",
     category: "Sejarah",
     isNew: true,
-    posterImage: "/images/quiz-sejarah.svg",
+    posterImage: "/images/quiz-sejarah.webp",
     questions: [
       {
         id: "ks-1",
@@ -206,7 +206,7 @@ export const QUIZ_THEMES: QuizTheme[] = [
     title: "Rumoh & Budaya",
     category: "Budaya",
     isNew: false,
-    posterImage: "/images/quiz-rumah.svg",
+    posterImage: "/images/quiz-rumah.webp",
     questions: [
       {
         id: "kr-1",

@@ -18,7 +18,7 @@ export default function AcehPediaPreloader({ onReady }: AcehPediaPreloaderProps)
       () => {
         setPhase("fading");
       },
-      reduce ? 200 : 1450,
+      reduce ? 150 : 1150,
     );
 
     const doneTimer = window.setTimeout(
@@ -27,7 +27,7 @@ export default function AcehPediaPreloader({ onReady }: AcehPediaPreloaderProps)
         setPhase("done");
         onReady?.();
       },
-      reduce ? 400 : 2050,
+      reduce ? 300 : 1500,
     );
 
     return () => {
@@ -44,26 +44,23 @@ export default function AcehPediaPreloader({ onReady }: AcehPediaPreloaderProps)
       role="status"
       aria-live="polite"
       aria-label="Memuat ACEH PEDIA"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-b from-[#17242D] via-[#1E2E39] to-[#2B1A10] px-6 text-center transition-opacity duration-600 ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-[radial-gradient(ellipse_at_center,#5A1E16_0%,#3B0D0C_55%,#240707_100%)] transition-opacity duration-350 ${
         phase === "fading" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="flex flex-col items-center">
-        <span className="mb-3 rounded-full border border-[#F3B562]/35 bg-[#F3B562]/10 px-4 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.28em] text-[#F3B562]">
-          Gerbang Budaya &amp; Bahasa
-        </span>
-
-        <h1 className="text-4xl font-extrabold tracking-[0.18em] text-white sm:text-6xl">
-          ACEH <span className="text-[#F3B562]">PEDIA</span>
-        </h1>
-
-        <p className="mt-3 text-sm text-slate-300/85">
-          Menyiapkan Pintu Aceh &amp; Galeri Sejarah...
-        </p>
-
-        <div className="mt-7 h-1 w-56 overflow-hidden rounded-full bg-white/15">
-          <div className="h-full w-full origin-left animate-[preloaderBar_1.35s_ease-out_forwards] rounded-full bg-gradient-to-r from-[#B8893E] via-[#F3B562] to-[#FFE0A6]" />
-        </div>
+      <div aria-hidden="true" className="absolute inset-0">
+        {/* Jejak sabetan: garis cahaya mendatar */}
+        <div
+          className="slash-trail absolute top-1/2 left-0 h-[3px] w-full rounded-full bg-[linear-gradient(90deg,transparent,#E9B44C_35%,#F7F0DF_55%,transparent)]"
+        />
+        {/* Rencong menyabet kiri ke kanan */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/rencong-blade-small.webp"
+          alt=""
+          decoding="async"
+          className="rencong-slash absolute top-1/2 left-1/2 h-[46vh] w-auto"
+        />
       </div>
     </div>
   );

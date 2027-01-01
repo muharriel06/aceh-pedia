@@ -32,15 +32,6 @@ function loadEnvFile() {
   }
 }
 
-function slugify(text) {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 const TOUR_WORDS = [
   "pintu",
   "rumah",
@@ -207,7 +198,9 @@ async function seed(client) {
 
   for (const category of CATEGORIES) {
     const { rows } = await client.query(
-      "INSERT INTO categories (name) VALUES ($1) RETURNING id",
+      `INSERT INTO categories (name) VALUES ($1)
+         ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+         RETURNING id`,
       [category.name],
     );
     const categoryId = rows[0].id;
@@ -216,24 +209,19 @@ async function seed(client) {
     for (const [indonesian, acehnese] of category.words) {
       const tourIndex = TOUR_WORDS.indexOf(indonesian);
       const tourOrder = tourIndex === -1 ? null : tourIndex + 1;
-      const imageUrl =
-        tourOrder === null
-          ? null
-          : `/tour/${String(tourOrder).padStart(2, "0")}.webp`;
-
       const { rows: wordRows } = await client.query(
         `INSERT INTO words
            (indonesian_text, acehnese_text, audio_url, image_url, category_id, tour_order, is_verified)
-         VALUES ($1, $2, $3, $4, $5, $6, FALSE)
+         VALUES ($1, $2, NULL, NULL, $3, $4, FALSE)
+         ON CONFLICT (indonesian_text) DO UPDATE SET
+           acehnese_text = EXCLUDED.acehnese_text,
+           audio_url = EXCLUDED.audio_url,
+           image_url = EXCLUDED.image_url,
+           category_id = EXCLUDED.category_id,
+           tour_order = EXCLUDED.tour_order,
+           is_verified = EXCLUDED.is_verified
          RETURNING id`,
-        [
-          indonesian,
-          acehnese,
-          `/audio/${slugify(acehnese)}.mp3`,
-          imageUrl,
-          categoryId,
-          tourOrder,
-        ],
+        [indonesian, acehnese, categoryId, tourOrder],
       );
 
       const word = { id: wordRows[0].id, categoryId };
@@ -273,13 +261,12 @@ async function seed(client) {
     await client.query(
       `INSERT INTO game_questions
          (word_id, question_type, option_word_ids, correct_answer_index, difficulty_level)
-       VALUES ($1, $2, $3, $4, 1)`,
-      [
-        target.id,
-        index % 2 === 0 ? "visual" : "audio",
-        optionWordIds,
-        correctAnswerIndex,
-      ],
+       VALUES ($1, 'visual', $2, $3, 1)
+       ON CONFLICT (word_id, question_type) DO UPDATE SET
+         option_word_ids = EXCLUDED.option_word_ids,
+         correct_answer_index = EXCLUDED.correct_answer_index,
+         difficulty_level = EXCLUDED.difficulty_level`,
+      [target.id, optionWordIds, correctAnswerIndex],
     );
   }
 

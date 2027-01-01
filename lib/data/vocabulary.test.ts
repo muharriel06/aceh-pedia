@@ -9,15 +9,15 @@ import {
 } from "./vocabulary";
 
 describe("vocabulary static data", () => {
-  it("memiliki 10 kategori dan 71 kosakata unik", () => {
+  it("memiliki 10 kategori dan 300 kosakata unik", () => {
     expect(CATEGORIES).toHaveLength(10);
-    expect(WORDS).toHaveLength(71);
+    expect(WORDS).toHaveLength(300);
 
     const ids = new Set(WORDS.map((w) => w.id));
-    expect(ids.size).toBe(71);
+    expect(ids.size).toBe(300);
 
     const indonesianTexts = new Set(WORDS.map((w) => w.indonesian_text));
-    expect(indonesianTexts.size).toBe(71);
+    expect(indonesianTexts.size).toBe(300);
   });
 
   it("memiliki tepat 12 kata tur berurutan 1 sampai 12", () => {
@@ -27,7 +27,8 @@ describe("vocabulary static data", () => {
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
     ]);
     for (const word of tourWords) {
-      expect(word.image_url).toMatch(/^\/tour\/\d{2}\.webp$/);
+      // Aset gambar tur belum tersedia, jadi URL tidak boleh menunjuk file kosong.
+      expect(word.image_url).toBeNull();
     }
   });
 
@@ -48,10 +49,16 @@ describe("vocabulary static data", () => {
 
   it("filterWords menyaring berdasarkan kategori dan kata kunci", () => {
     const hewan = filterWords(WORDS, { category: "hewan" });
-    expect(hewan.length).toBe(10);
+    expect(hewan.length).toBe(36);
 
     const mie = filterWords(WORDS, { q: "mie" });
     expect(mie.some((w) => w.indonesian_text === "kucing")).toBe(true);
+
+    // Pencarian tanpa diakritik harus menemukan kata berdiakritik.
+    const eungkot = filterWords(WORDS, { q: "eungkot" });
+    expect(eungkot.some((w) => w.indonesian_text === "ikan")).toBe(true);
+    const cicem = filterWords(WORDS, { q: "CICEM" });
+    expect(cicem.some((w) => w.indonesian_text === "burung")).toBe(true);
   });
 
   it("memiliki 12 poster pahlawan dan sejarah Aceh berurutan", () => {

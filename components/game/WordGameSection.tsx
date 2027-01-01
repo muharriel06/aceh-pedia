@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Gamepad2, RotateCcw, Trophy, XCircle } from "lucide-react";
+import { CheckCircle2, RotateCcw, Trophy, XCircle } from "lucide-react";
 import {
   GAME_QUESTIONS,
   getWordById,
@@ -10,6 +10,11 @@ import {
 
 const SESSION_STORAGE_KEY = "pintu-aceh-session-score";
 const OPTION_LETTERS = ["A", "B", "C"] as const;
+const OPTION_COLORS = [
+  "bg-[#1E6B4F] text-[#F7F0DF]",
+  "bg-[#A31621] text-[#F7F0DF]",
+  "bg-[#E9B44C] text-[#14100C]",
+] as const;
 
 function createSessionUuid(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -22,10 +27,12 @@ export default function WordGameSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [hasWrongAttempt, setHasWrongAttempt] = useState(false);
+  const [wrongOptions, setWrongOptions] = useState<number[]>([]);
   const [isCorrect, setIsCorrect] = useState(false);
   const [score, setScore] = useState(0);
   const [answeredIds, setAnsweredIds] = useState<string[]>([]);
   const [finished, setFinished] = useState(false);
+  const [started, setStarted] = useState(false);
   const [sessionUuid, setSessionUuid] = useState<string>("");
 
   const question = GAME_QUESTIONS[currentIndex];
@@ -35,15 +42,30 @@ export default function WordGameSection() {
     try {
       const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as SessionScore;
-        setSessionUuid(parsed.session_uuid || createSessionUuid());
-        if (parsed.answered_question_ids?.length) {
-          setScore(parsed.total_correct ?? 0);
-          setAnsweredIds(parsed.answered_question_ids);
-          if (parsed.answered_question_ids.length >= GAME_QUESTIONS.length) {
+        const parsed = JSON.parse(raw) as Partial<SessionScore>;
+        setSessionUuid(
+          typeof parsed.session_uuid === "string" && parsed.session_uuid
+            ? parsed.session_uuid
+            : createSessionUuid(),
+        );
+        const validIds = new Set(GAME_QUESTIONS.map((q) => q.id));
+        const answered = Array.isArray(parsed.answered_question_ids)
+          ? parsed.answered_question_ids.filter(
+              (id): id is string => typeof id === "string" && validIds.has(id),
+            )
+          : [];
+        if (answered.length) {
+          const savedScore =
+            typeof parsed.total_correct === "number"
+              ? Math.min(Math.max(0, parsed.total_correct), answered.length)
+              : 0;
+          setStarted(true);
+          setScore(savedScore);
+          setAnsweredIds(answered);
+          if (answered.length >= GAME_QUESTIONS.length) {
             setFinished(true);
           } else {
-            setCurrentIndex(parsed.answered_question_ids.length);
+            setCurrentIndex(answered.length);
           }
         }
         return;
@@ -87,6 +109,9 @@ export default function WordGameSection() {
       persistSession(nextScore, nextAnswered);
     } else {
       setHasWrongAttempt(true);
+      setWrongOptions((prev) =>
+        prev.includes(optionIndex) ? prev : [...prev, optionIndex],
+      );
     }
   };
 
@@ -98,6 +123,7 @@ export default function WordGameSection() {
     setCurrentIndex((i) => i + 1);
     setSelectedOption(null);
     setHasWrongAttempt(false);
+    setWrongOptions([]);
     setIsCorrect(false);
   };
 
@@ -107,6 +133,7 @@ export default function WordGameSection() {
     setCurrentIndex(0);
     setSelectedOption(null);
     setHasWrongAttempt(false);
+    setWrongOptions([]);
     setIsCorrect(false);
     setScore(0);
     setAnsweredIds([]);
@@ -124,111 +151,155 @@ export default function WordGameSection() {
     <section
       id="game"
       aria-labelledby="game-heading"
-      className="mx-auto max-w-6xl px-4 py-12 sm:px-6"
+      className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden px-4 py-16 sm:px-10"
     >
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      {/* Ilustrasi kupi sebagai latar parallax */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/kupi-line.webp"
+        alt=""
+        aria-hidden="true"
+        className="parallax-mid pointer-events-none absolute top-0 -right-16 w-[34rem] max-w-none opacity-25 mix-blend-multiply select-none sm:-right-8 lg:right-10"
+      />
+      <p
+        aria-hidden="true"
+        className="font-hand pointer-events-none absolute right-6 bottom-4 hidden -rotate-2 text-2xl text-[#14532D]/70 lg:block"
+      >
+        kupi dulu, baru meuen
+      </p>
+      <div className="reveal relative flex flex-wrap items-end justify-between gap-4 border-t border-[#4A2E1B]/25 pt-10">
         <div>
-          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#F3B562]">
-            <Gamepad2 className="h-4 w-4" aria-hidden="true" />
-            Permainan Anak
-          </p>
           <h2
             id="game-heading"
-            className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl"
+            className="font-display text-4xl font-medium tracking-tight sm:text-5xl text-[#A31621]"
           >
-            Tebak Kata Bahasa Aceh
+            Tebak Kata,
+            <br />
+            Latih Lidahmu.
           </h2>
         </div>
-
-        {!finished && (
-          <p className="rounded-full border border-white/20 bg-[#0F171E]/80 px-4 py-2 font-mono text-xs font-semibold text-[#F3B562] backdrop-blur-md">
-            Soal {currentIndex + 1} / {GAME_QUESTIONS.length} · Skor: {score}
+        <div className="max-w-sm">
+          <p className="text-sm leading-relaxed text-[#57493A]">
+            Satu kata Indonesia, tiga pilihan bahasa Aceh. Salah tidak apa-apa,
+            coba lagi sampai benar.
           </p>
-        )}
+          {!finished && (
+            <p className="mt-3 font-mono text-xs font-semibold tracking-wider text-[#14532D] uppercase">
+              Soal {currentIndex + 1} / {GAME_QUESTIONS.length} · Skor {score}
+            </p>
+          )}
+        </div>
       </div>
 
-      {finished ? (
-        <div className="mt-6 rounded-3xl border border-[#F3B562]/40 bg-white/12 p-8 text-center shadow-xl backdrop-blur-xl">
+      <div className="relative mt-8">
+
+      {!started ? (
+        <div className="reveal-zoom overflow-hidden rounded-[2rem] border border-[#4A2E1B]/30 bg-[#FFFDF7] px-6 py-16 text-center sm:py-20">
+          <p aria-hidden="true" className="font-hand -rotate-2 text-2xl text-[#A31621]">
+            peu haba? siap meuen?
+          </p>
+          <h3 className="font-display mt-3 text-4xl font-medium text-[#14532D] sm:text-5xl">
+            12 Kata, 3 Pilihan
+          </h3>
+          <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-[#57493A]">
+            Tebak bahasa Aceh dari kata Indonesia yang muncul. Salah tidak
+            apa-apa, coba lagi sampai benar.
+          </p>
+          <button
+            type="button"
+            onClick={() => setStarted(true)}
+            className="mt-8 inline-flex min-h-14 items-center gap-2 rounded-full bg-[#A31621] px-10 text-base font-bold text-[#FAF3E3] shadow-[6px_6px_0_rgba(20,83,45,0.35)] transition hover:-translate-y-0.5 hover:bg-[#7E1019]"
+          >
+            Mulai Kuis →
+          </button>
+        </div>
+      ) : finished ? (
+        <div className="border-y border-[#B8893E]/50 py-10 text-center">
           <Trophy
-            className="mx-auto h-14 w-14 text-[#F3B562]"
+            className="mx-auto h-14 w-14 text-[#B8893E]"
             aria-hidden="true"
           />
-          <h3 className="mt-4 text-3xl font-extrabold text-white">
+          <h3 className="font-display mt-4 text-4xl font-medium text-[#14532D]">
             Hore! Permainan Selesai!
           </h3>
-          <p className="mt-2 text-lg text-slate-100">
+          <p className="mt-2 text-lg text-[#57493A]">
             Skor percobaan pertamamu:{" "}
-            <span className="font-extrabold text-[#F3B562]">
+            <span className="font-extrabold text-[#A31621]">
               {score} / {GAME_QUESTIONS.length}
             </span>
           </p>
           <button
             type="button"
             onClick={handleRestart}
-            className="mt-6 inline-flex min-h-14 items-center gap-2 rounded-full bg-[#F3B562] px-8 text-base font-bold text-[#0F171E] shadow-lg transition hover:bg-[#FFE0A6]"
+            className="mt-6 inline-flex min-h-14 items-center gap-2 rounded-full bg-[#A31621] px-8 text-base font-bold text-[#FAF3E3] transition hover:-translate-y-0.5 hover:bg-[#7E1019]"
           >
             <RotateCcw className="h-5 w-5" aria-hidden="true" />
             Main lagi
           </button>
         </div>
       ) : question && targetWord ? (
-        <div className="mt-6 overflow-hidden rounded-3xl border border-white/20 bg-white/12 shadow-xl backdrop-blur-xl">
+        <div className="reveal-zoom overflow-hidden rounded-[2rem] border border-[#4A2E1B]/30 bg-[#FFFDF7]">
           {/* Progress Bar */}
-          <div className="h-1.5 w-full bg-white/10">
+          <div className="h-1.5 w-full bg-[#14532D]/10">
             <div
               style={{ width: `${progressPct}%` }}
-              className="h-full bg-gradient-to-r from-[#B8893E] to-[#F3B562] transition-all duration-300"
+              className="h-full bg-gradient-to-r from-[#B8893E] to-[#E9B44C] transition-all duration-300"
             />
           </div>
 
           <div className="p-6 sm:p-8">
             <div className="text-center">
-              <div className="mx-auto flex max-w-sm flex-col items-center justify-center rounded-2xl border border-[#F3B562]/30 bg-gradient-to-br from-[#1C3D58] to-[#0F1E2B] p-7 shadow-inner">
-                <span className="font-mono text-xs uppercase tracking-wider text-[#F3B562]">
-                  Tebak Kata #{currentIndex + 1}
-                </span>
-                <p className="mt-2 text-4xl font-extrabold tracking-tight text-white">
+              <div className="mx-auto flex max-w-sm flex-col items-center justify-center rounded-t-[3rem] rounded-b-2xl border border-[#B8893E]/50 bg-[#0E3B2E] p-7">
+                <p className="font-display text-4xl font-medium tracking-tight sm:text-5xl text-[#F7F0DF]">
                   {targetWord.indonesian_text}
                 </p>
               </div>
-              <p className="mt-5 text-lg font-medium text-white">
+              <p className="mt-5 text-lg font-medium text-[#1C1917]">
                 Apa bahasa Aceh untuk{" "}
-                <span className="font-bold text-[#F3B562]">
+                <span className="font-bold text-[#A31621]">
                   &ldquo;{targetWord.indonesian_text}&rdquo;
                 </span>
                 ?
               </p>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-3">
               {question.option_word_ids.map((optId, idx) => {
                 const optWord = getWordById(optId);
                 if (!optWord) return null;
 
                 const isSelected = selectedOption === idx;
-                const isCorrectOption = idx === question.correct_answer_index;
+                const isWrongTried = wrongOptions.includes(idx);
 
-                let buttonStyle =
-                  "border-white/20 bg-white/10 text-white hover:border-[#F3B562]/70 hover:bg-white/20";
+                let cardStyle = `${OPTION_COLORS[idx]} hover:-translate-y-1 hover:shadow-[6px_6px_0_rgba(74,46,27,0.35)]`;
                 if (isSelected && isCorrect) {
-                  buttonStyle =
-                    "border-success bg-success/20 text-success font-bold";
-                } else if (isSelected && !isCorrect && !isCorrectOption) {
-                  buttonStyle = "border-danger bg-danger/20 text-danger";
+                  cardStyle =
+                    "bg-[#14532D] text-[#F7F0DF] ring-4 ring-[#E9B44C] pop-in";
+                } else if (isWrongTried) {
+                  cardStyle =
+                    "bg-[#E7DCC3] text-[#57493A] opacity-70 shake-x";
                 }
 
                 return (
                   <button
                     key={optId}
                     type="button"
-                    disabled={isCorrect}
+                    disabled={isCorrect || isWrongTried}
                     onClick={() => handleChooseOption(idx)}
-                    className={`flex min-h-14 items-center justify-center gap-3 rounded-2xl border-2 px-5 py-3 text-xl font-bold backdrop-blur-md transition ${buttonStyle}`}
+                    aria-label={`Pilihan ${OPTION_LETTERS[idx]}: ${optWord.acehnese_text}`}
+                    className={`relative flex min-h-36 flex-col items-center justify-center gap-2 rounded-[1.75rem] px-4 py-6 text-center transition duration-200 focus-visible:ring-4 focus-visible:ring-[#14532D] focus-visible:outline-none sm:min-h-44 ${idx === 2 ? "col-span-2 lg:col-span-1" : ""} ${cardStyle}`}
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0F171E]/60 font-mono text-xs text-[#F3B562]">
+                    <span className="absolute top-4 left-5 font-mono text-sm font-bold opacity-80">
                       {OPTION_LETTERS[idx]}
                     </span>
-                    <span>{optWord.acehnese_text}</span>
+                    {isSelected && isCorrect ? (
+                      <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+                    ) : isWrongTried ? (
+                      <XCircle className="h-8 w-8" aria-hidden="true" />
+                    ) : null}
+                    <span className="font-display text-3xl font-medium break-words sm:text-4xl">
+                      {optWord.acehnese_text}
+                    </span>
                   </button>
                 );
               })}
@@ -236,7 +307,7 @@ export default function WordGameSection() {
 
             <div className="mt-6 min-h-14" aria-live="polite">
               {isCorrect ? (
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-success/50 bg-success/15 px-5 py-3 text-white">
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-success/50 bg-success/10 px-5 py-3">
                   <span className="inline-flex items-center gap-2 text-base font-semibold text-success">
                     <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                     Benar! {targetWord.acehnese_text} berarti{" "}
@@ -245,7 +316,7 @@ export default function WordGameSection() {
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="min-h-11 rounded-full bg-[#F3B562] px-6 text-sm font-bold text-[#0F171E] transition hover:bg-[#FFE0A6]"
+                    className="min-h-11 rounded-full bg-[#A31621] px-6 text-sm font-bold text-[#FAF3E3] transition hover:-translate-y-0.5 hover:bg-[#7E1019]"
                   >
                     {currentIndex + 1 >= GAME_QUESTIONS.length
                       ? "Lihat Skor"
@@ -253,7 +324,7 @@ export default function WordGameSection() {
                   </button>
                 </div>
               ) : selectedOption !== null ? (
-                <div className="flex items-center gap-2 rounded-2xl border border-danger/50 bg-danger/15 px-5 py-3 text-danger">
+                <div className="flex items-center gap-2 rounded-2xl border border-danger/50 bg-danger/10 px-5 py-3 text-danger">
                   <XCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
                   <span className="text-sm font-medium">
                     Belum tepat, ayo coba pilih jawaban lain!
@@ -264,6 +335,7 @@ export default function WordGameSection() {
           </div>
         </div>
       ) : null}
+      </div>
     </section>
   );
 }

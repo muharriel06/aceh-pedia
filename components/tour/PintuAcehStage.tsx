@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { ChevronLeft, ChevronRight, Eye, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, MousePointerClick, X } from "lucide-react";
 import AcehPediaPreloader from "@/components/tour/AcehPediaPreloader";
 import { HISTORY_POSTERS, type HistoryPoster } from "@/lib/data/history";
 import { getCategoryById, getTourWords, type Word } from "@/lib/data/vocabulary";
@@ -230,13 +230,13 @@ function makeHistoryPosterTex(p: HistoryPoster): THREE.CanvasTexture {
   // Badge category
   ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
   ctx.fillRect(143, 56, 281, 38);
-  ctx.fillStyle = "#F3B562";
+  ctx.fillStyle = "#E9B44C";
   ctx.textAlign = "center";
   ctx.font = "600 20px sans-serif";
   ctx.fillText(p.category.toUpperCase(), 283.5, 82);
 
   // Emblem number
-  ctx.fillStyle = "#F3B562";
+  ctx.fillStyle = "#E9B44C";
   ctx.font = "700 72px Georgia, serif";
   ctx.fillText(String(p.order).padStart(2, "0"), 283.5, 245);
   ctx.fillStyle = "rgba(242, 236, 226, 0.85)";
@@ -255,7 +255,7 @@ function makeHistoryPosterTex(p: HistoryPoster): THREE.CanvasTexture {
   // Acehnese word footer
   ctx.fillStyle = "rgba(17, 22, 26, 0.55)";
   ctx.fillRect(48, 610, 471, 96);
-  ctx.fillStyle = "#F3B562";
+  ctx.fillStyle = "#E9B44C";
   ctx.font = "700 26px sans-serif";
   ctx.fillText(p.acehWord, 283.5, 650);
   ctx.fillStyle = "#E2EBF0";
@@ -283,7 +283,7 @@ function makeWordPosterTex(w: Word, idx: number): THREE.CanvasTexture {
   ctx.lineWidth = 6;
   ctx.strokeRect(24, 24, 519, 715);
 
-  ctx.fillStyle = "#F3B562";
+  ctx.fillStyle = "#E9B44C";
   ctx.textAlign = "center";
   ctx.font = "600 22px monospace";
   ctx.fillText(`KOSAKATA #${String(idx + 1).padStart(2, "0")}`, 283.5, 110);
@@ -361,6 +361,7 @@ export default function PintuAcehStage() {
   const [isFocused, setIsFocused] = useState(false);
   const [activePoster, setActivePoster] = useState<PosterItem | null>(null);
   const [modalPoster, setModalPoster] = useState<PosterItem | null>(null);
+  const [hoverTitle, setHoverTitle] = useState<string | null>(null);
 
   const metricsRef = useRef({ A: 900, B: 700, zoom: 1 });
   const actionsRef = useRef<{
@@ -553,7 +554,7 @@ export default function PintuAcehStage() {
         sh.position.set(0.05, PY - 0.06, 0.01);
         g.add(sh);
 
-        const fr = new THREE.Mesh(frameGeo, frameMat);
+        const fr = new THREE.Mesh(frameGeo, frameMat.clone());
         fr.position.set(0, PY, 0.045);
         g.add(fr);
 
@@ -750,6 +751,14 @@ export default function PintuAcehStage() {
       if (s !== st.hoverSlot) {
         st.hoverSlot = s;
         canvas.style.cursor = s >= 0 ? "pointer" : "grab";
+        const f = s >= 0 ? frames[s] : null;
+        setHoverTitle(
+          f
+            ? f.poster.kind === "history"
+              ? f.poster.data.title
+              : f.poster.data.acehnese
+            : null,
+        );
       }
     };
 
@@ -830,6 +839,11 @@ export default function PintuAcehStage() {
       }
 
       const stageRect = stage.getBoundingClientRect();
+      if (stageRect.bottom <= 0 || stageRect.top > window.innerHeight) {
+        setInTour((prev) => (prev ? false : prev));
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
       const y = Math.max(0, -stageRect.top);
       p =
         p === null || reduce
@@ -883,10 +897,10 @@ export default function PintuAcehStage() {
           countRef.current.textContent =
             "Klik poster untuk membuka cerita · Esc untuk mundur";
         } else {
-          const currentSlot = Math.min(12, Math.floor(t * 12) + 1);
-          countRef.current.textContent = `Poster ${currentSlot} / 12 · ${
-            t > 0.98 ? "Scroll untuk lanjut" : "Scroll atau klik poster"
-          }`;
+          countRef.current.textContent =
+            t > 0.98
+              ? "Scroll untuk lanjut ke kuis & kamus"
+              : "Galeri poster · Scroll atau klik poster";
         }
       }
 
@@ -907,6 +921,23 @@ export default function PintuAcehStage() {
           }
         }
 
+        const hoverK = 1 - Math.exp(-dt / 0.12);
+        for (const f of frames) {
+          const target = f.slot === st.hoverSlot ? 1.07 : 1;
+          const cur = f.group.scale.x + (target - f.group.scale.x) * hoverK;
+          f.group.scale.setScalar(cur);
+          const glow = (cur - 1) / 0.07;
+          const frameMesh = f.group.children[2] as THREE.Mesh;
+          (frameMesh.material as THREE.MeshBasicMaterial).color.setRGB(
+            0.72 + glow * 0.55,
+            0.54 + glow * 0.42,
+            0.24 + glow * 0.18,
+          );
+          (f.mesh.material as THREE.MeshBasicMaterial).color.setScalar(
+            1 + glow * 0.22,
+          );
+        }
+
         applyPose(st.pose);
         cam.fov = portrait() ? 66 : 50;
         cam.updateProjectionMatrix();
@@ -925,203 +956,24 @@ export default function PintuAcehStage() {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("keydown", onKeyDown);
+      scene?.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        mesh.geometry?.dispose();
+        const materials = Array.isArray(mesh.material)
+          ? mesh.material
+          : mesh.material
+            ? [mesh.material]
+            : [];
+        for (const material of materials) {
+          (material as THREE.MeshBasicMaterial).map?.dispose();
+          material.dispose();
+        }
+      });
       renderer?.dispose();
     };
   }, [tourWords]);
 
-  if (!webglSupported) {
-    return (
-      <section id="tur" className="mx-auto max-w-6xl px-4 py-16 text-white">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-4xl font-bold">
-              Galeri Pahlawan &amp; Sejarah Aceh
-            </h1>
-            <p className="mt-2 text-slate-200/80">
-              Perangkat ini tidak mendukung WebGL 3D. Klik poster di bawah untuk
-              membaca kisah pahlawan &amp; sejarah Aceh.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleSkipTour}
-            className="min-h-11 rounded-full bg-slate-900 px-6 text-sm font-semibold text-white transition hover:bg-slate-800"
-          >
-            Lanjut ke Beranda
-          </button>
-        </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {HISTORY_POSTERS.map((poster) => (
-            <button
-              key={poster.id}
-              type="button"
-              onClick={() => setModalPoster({ kind: "history", data: poster })}
-              className="rounded-2xl border border-white/20 bg-white/10 p-5 text-left backdrop-blur-md transition hover:bg-white/20"
-            >
-              <span className="font-mono text-xs text-amber-300">
-                {poster.era}
-              </span>
-              <h2 className="mt-1 text-lg font-bold text-white">
-                {poster.title}
-              </h2>
-              <p className="mt-1 text-sm text-slate-200/80">
-                {poster.subtitle}
-              </p>
-            </button>
-          ))}
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <div id="tur" ref={stageRef} className="relative">
-      <AcehPediaPreloader />
-      <div
-        ref={viewRef}
-        className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#2B1A10]"
-      >
-        <canvas
-          ref={canvasRef}
-          aria-label="Lorong galeri poster pahlawan dan kosakata Aceh"
-          className="absolute inset-0 h-full w-full"
-        />
-
-        {/* Gerbang Pintu Aceh */}
-        <div
-          ref={gateRef}
-          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
-        >
-          <button
-            ref={doorRef}
-            type="button"
-            onClick={handleDoorClick}
-            aria-label="Buka pintu Pintu Aceh"
-            style={{
-              width: "min(92vw, calc(74vh * 545 / 570))",
-              aspectRatio: "545 / 570",
-              transformOrigin: "50% 56%",
-            }}
-            className="pointer-events-auto relative flex-none cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-white"
-          >
-            <span
-              ref={backRef}
-              aria-hidden="true"
-              style={{ clipPath: BACK_CLIP_POLYGON }}
-              className="absolute inset-0 bg-[#2B1A10]"
-            />
-            <div
-              ref={leavesRef}
-              style={{ perspective: "1400px" }}
-              className="pointer-events-none absolute inset-0"
-            >
-              {/* eslint-disable @next/next/no-img-element */}
-              <img
-                ref={leftLeafRef}
-                src="/door/leaf-left.webp"
-                alt=""
-                style={{ transformOrigin: "9.7% 50%" }}
-                className="pointer-events-none absolute inset-0 h-full w-full object-contain"
-              />
-              <img
-                ref={rightLeafRef}
-                src="/door/leaf-right.webp"
-                alt=""
-                style={{ transformOrigin: "90.1% 50%" }}
-                className="pointer-events-none absolute inset-0 h-full w-full object-contain"
-              />
-            </div>
-            <img
-              src="/door/frame.webp"
-              alt="Bingkai ukiran Pintu Aceh"
-              className="pointer-events-none absolute inset-0 h-full w-full object-contain"
-            />
-            {/* eslint-enable @next/next/no-img-element */}
-          </button>
-        </div>
-
-        {/* Tip membuka pintu */}
-        <p
-          ref={tipRef}
-          aria-live="polite"
-          className="pointer-events-none absolute right-0 bottom-6 left-0 text-center text-sm font-semibold tracking-wide text-[#F2ECE2] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] sm:text-base"
-        >
-          Scroll untuk membuka pintu
-        </p>
-
-        {/* Progress Bar Tur 3D */}
-        {inTour && (
-          <div className="pointer-events-none fixed top-0 right-0 left-0 z-20 h-1 bg-white/15">
-            <div
-              ref={progressRef}
-              className="h-full origin-left bg-gradient-to-r from-[#B8893E] to-[#F3B562] transition-transform duration-100"
-            />
-          </div>
-        )}
-
-        {/* HUD Tur 3D Terpadu */}
-        {inTour && (
-          <>
-            <button
-              type="button"
-              onClick={handleSkipTour}
-              className="absolute top-4 right-4 z-20 min-h-11 rounded-full border border-white/20 bg-[#0F171E]/85 px-5 text-sm font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-[#F3B562]/60 hover:bg-[#0F171E]"
-            >
-              Lewati tur
-            </button>
-
-            {isFocused && activePoster && (
-              <div className="absolute bottom-20 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => actionsRef.current?.openFocused()}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#F3B562] px-5 text-sm font-bold text-[#0F171E] shadow-xl transition hover:bg-[#FFE0A6]"
-                >
-                  <Eye className="h-4 w-4" />
-                  Lihat Detail Poster
-                </button>
-                <button
-                  type="button"
-                  onClick={() => actionsRef.current?.stepBack()}
-                  className="inline-flex min-h-11 items-center rounded-full border border-white/25 bg-[#0F171E]/85 px-4 text-sm font-medium text-white backdrop-blur-md transition hover:bg-[#0F171E]"
-                >
-                  Kembali
-                </button>
-              </div>
-            )}
-
-            <div className="absolute bottom-4 left-1/2 z-20 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center justify-between gap-2 rounded-full border border-white/15 bg-[#0F171E]/85 p-1.5 shadow-xl backdrop-blur-md">
-              <button
-                type="button"
-                aria-label="Poster sebelumnya"
-                onClick={() => actionsRef.current?.stepPrint(-1)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-[#F3B562] hover:text-[#0F171E]"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-
-              <span
-                ref={countRef}
-                aria-live="polite"
-                className="truncate px-2 text-center text-xs font-medium text-slate-100 sm:text-sm"
-              >
-                Poster 1 / 12 · Scroll atau klik poster
-              </span>
-
-              <button
-                type="button"
-                aria-label="Poster berikutnya"
-                onClick={() => actionsRef.current?.stepPrint(1)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-[#F3B562] hover:text-[#0F171E]"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </div>
-          </>
-        )}
-
-        {/* Modal Detail Poster (Pahlawan / Sejarah / Kosakata) */}
-        {modalPoster && (
+  const posterModal = modalPoster ? (
           <div
             role="dialog"
             aria-modal="true"
@@ -1202,7 +1054,209 @@ export default function PintuAcehStage() {
               </div>
             </div>
           </div>
+  ) : null;
+
+  if (!webglSupported) {
+    return (
+      <section id="tur" className="mx-auto max-w-6xl px-4 py-16 text-white">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-4xl font-bold">
+              Galeri Pahlawan &amp; Sejarah Aceh
+            </h1>
+            <p className="mt-2 text-slate-200/80">
+              Perangkat ini tidak mendukung WebGL 3D. Klik poster di bawah untuk
+              membaca kisah pahlawan &amp; sejarah Aceh.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleSkipTour}
+            className="min-h-11 rounded-full bg-slate-900 px-6 text-sm font-semibold text-white transition hover:bg-slate-800"
+          >
+            Lanjut ke Beranda
+          </button>
+        </div>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {HISTORY_POSTERS.map((poster) => (
+            <button
+              key={poster.id}
+              type="button"
+              onClick={() => setModalPoster({ kind: "history", data: poster })}
+              className="rounded-2xl border border-white/20 bg-white/10 p-5 text-left backdrop-blur-md transition hover:bg-white/20"
+            >
+              <span className="font-mono text-xs text-amber-300">
+                {poster.era}
+              </span>
+              <h2 className="mt-1 text-lg font-bold text-white">
+                {poster.title}
+              </h2>
+              <p className="mt-1 text-sm text-slate-200/80">
+                {poster.subtitle}
+              </p>
+            </button>
+          ))}
+        </div>
+        {posterModal}
+      </section>
+    );
+  }
+
+  return (
+    <div id="tur" ref={stageRef} className="relative">
+      <AcehPediaPreloader />
+      <div
+        ref={viewRef}
+        className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#2B1A10]"
+      >
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label="Lorong galeri poster pahlawan dan kosakata Aceh"
+          className="absolute inset-0 h-full w-full"
+        />
+
+        {/* Gerbang Pintu Aceh */}
+        <div
+          ref={gateRef}
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+        >
+          <button
+            ref={doorRef}
+            type="button"
+            onClick={handleDoorClick}
+            aria-label="Buka pintu Pintu Aceh"
+            style={{
+              width: "min(92vw, calc(74vh * 545 / 570))",
+              aspectRatio: "545 / 570",
+              transformOrigin: "50% 56%",
+            }}
+            className="pointer-events-auto relative flex-none cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-white"
+          >
+            <span
+              ref={backRef}
+              aria-hidden="true"
+              style={{ clipPath: BACK_CLIP_POLYGON }}
+              className="absolute inset-0 bg-[#2B1A10]"
+            />
+            <div
+              ref={leavesRef}
+              style={{ perspective: "1400px" }}
+              className="pointer-events-none absolute inset-0"
+            >
+              {/* eslint-disable @next/next/no-img-element */}
+              <img
+                ref={leftLeafRef}
+                src="/door/leaf-left.webp"
+                alt=""
+                style={{ transformOrigin: "9.7% 50%" }}
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+              />
+              <img
+                ref={rightLeafRef}
+                src="/door/leaf-right.webp"
+                alt=""
+                style={{ transformOrigin: "90.1% 50%" }}
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+              />
+            </div>
+            <img
+              src="/door/frame.webp"
+              alt="Bingkai ukiran Pintu Aceh"
+              className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+            />
+            {/* eslint-enable @next/next/no-img-element */}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleSkipTour}
+          className="absolute top-4 right-4 z-30 min-h-11 rounded-full border border-white/20 bg-[#0F171E]/85 px-5 text-sm font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-[#E9B44C]/60 hover:bg-[#0F171E]"
+        >
+          Lewati tur
+        </button>
+
+        {/* Tip membuka pintu */}
+        <p
+          ref={tipRef}
+          aria-live="polite"
+          className="pointer-events-none absolute right-0 bottom-6 left-0 text-center text-sm font-semibold tracking-wide text-[#F2ECE2] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] sm:text-base"
+        >
+          Scroll untuk membuka pintu
+        </p>
+
+        {/* Progress Bar Tur 3D */}
+        {inTour && (
+          <div className="pointer-events-none fixed top-0 right-0 left-0 z-20 h-1 bg-white/15">
+            <div
+              ref={progressRef}
+              className="h-full origin-left bg-gradient-to-r from-[#B8893E] to-[#E9B44C] transition-transform duration-100"
+            />
+          </div>
         )}
+
+        {/* HUD Tur 3D Terpadu */}
+        {inTour && (
+          <>
+            {isFocused && activePoster && (
+              <div className="absolute bottom-20 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => actionsRef.current?.openFocused()}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#E9B44C] px-5 text-sm font-bold text-[#0F171E] shadow-xl transition hover:bg-[#F2C66D]"
+                >
+                  <Eye className="h-4 w-4" />
+                  Lihat Detail Poster
+                </button>
+                <button
+                  type="button"
+                  onClick={() => actionsRef.current?.stepBack()}
+                  className="inline-flex min-h-11 items-center rounded-full border border-white/25 bg-[#0F171E]/85 px-4 text-sm font-medium text-white backdrop-blur-md transition hover:bg-[#0F171E]"
+                >
+                  Kembali
+                </button>
+              </div>
+            )}
+
+            {hoverTitle && !isFocused && (
+              <div className="modal-in pointer-events-none absolute bottom-20 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#E9B44C]/60 bg-[#0F171E]/90 px-4 py-2 text-sm font-semibold whitespace-nowrap text-[#F2ECE2] shadow-xl backdrop-blur-md">
+                <MousePointerClick className="h-4 w-4 text-[#E9B44C]" />
+                Klik untuk membuka {hoverTitle}
+              </div>
+            )}
+
+            <div className="absolute bottom-4 left-1/2 z-20 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center justify-between gap-2 rounded-full border border-white/15 bg-[#0F171E]/85 p-1.5 shadow-xl backdrop-blur-md">
+              <button
+                type="button"
+                aria-label="Poster sebelumnya"
+                onClick={() => actionsRef.current?.stepPrint(-1)}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-[#E9B44C] hover:text-[#0F171E]"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+
+              <span
+                ref={countRef}
+                aria-live="polite"
+                className="truncate px-2 text-center text-xs font-medium text-slate-100 sm:text-sm"
+              >
+                Galeri poster · Scroll atau klik poster
+              </span>
+
+              <button
+                type="button"
+                aria-label="Poster berikutnya"
+                onClick={() => actionsRef.current?.stepPrint(1)}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-[#E9B44C] hover:text-[#0F171E]"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </>
+        )}
+
+        {posterModal}
       </div>
     </div>
   );

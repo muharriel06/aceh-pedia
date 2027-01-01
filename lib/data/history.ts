@@ -22,8 +22,8 @@ export const HISTORY_POSTERS: HistoryPoster[] = [
     category: "Pahlawan Aceh",
     summary:
       "Pahlawan Nasional asal Lampadang yang memimpin perjuangan rakyat Aceh melawan Belanda selama puluhan tahun dengan keteguhan hati.",
-    acehWord: "Pahlawan / Pejuang",
-    indonesianWord: "Ureueng meuprang",
+    acehWord: "Ureueng meuprang",
+    indonesianWord: "Pahlawan / Pejuang",
     accentFrom: "#1E4E68",
     accentTo: "#0F2938",
   },
@@ -64,8 +64,8 @@ export const HISTORY_POSTERS: HistoryPoster[] = [
     category: "Sejarah Aceh",
     summary:
       "Sultan besar yang membawa Kesultanan Aceh Darussalam ke puncak kejayaan maritim, perdagangan, dan ilmu pengetahuan.",
-    acehWord: "Raja / Sultan",
-    indonesianWord: "Pemimpin Kerajaan",
+    acehWord: "Sultan",
+    indonesianWord: "Raja / Pemimpin Kerajaan",
     accentFrom: "#3D5A73",
     accentTo: "#1B2A38",
   },
