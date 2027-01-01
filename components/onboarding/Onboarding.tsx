@@ -102,7 +102,7 @@ export default function Onboarding() {
       role="dialog"
       aria-label="Pengenalan ACEH PEDIA"
       aria-labelledby="onboarding-title"
-      className="modal-in fixed right-4 bottom-4 z-[60] w-[calc(100vw-2rem)] max-w-sm sm:right-6 sm:bottom-6"
+      className="modal-in fixed right-4 bottom-4 left-4 z-[60] max-w-sm sm:right-6 sm:bottom-6 sm:left-auto sm:w-[calc(100vw-2rem)]"
     >
       <div className="relative overflow-hidden rounded-[1.75rem] border border-[#4A2E1B]/20 bg-[#FAF3E3] shadow-[8px_8px_0_rgba(20,83,45,0.25)]">
         <button

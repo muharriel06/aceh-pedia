@@ -151,7 +151,7 @@ export default function WordGameSection() {
     <section
       id="game"
       aria-labelledby="game-heading"
-      className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden px-4 py-16 sm:px-10"
+      className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden px-4 py-12 sm:px-10 sm:py-16"
     >
       {/* Ilustrasi kupi sebagai latar parallax */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -194,7 +194,7 @@ export default function WordGameSection() {
       <div className="relative mt-8">
 
       {!started ? (
-        <div className="reveal-zoom overflow-hidden rounded-[2rem] border border-[#4A2E1B]/30 bg-[#FFFDF7] px-6 py-16 text-center sm:py-20">
+        <div className="reveal-zoom overflow-hidden rounded-[2rem] border border-[#4A2E1B]/30 bg-[#FFFDF7] px-5 py-12 text-center sm:px-6 sm:py-20">
           <p aria-hidden="true" className="font-hand -rotate-2 text-2xl text-[#A31621]">
             peu haba? siap meuen?
           </p>
@@ -287,7 +287,7 @@ export default function WordGameSection() {
                     disabled={isCorrect || isWrongTried}
                     onClick={() => handleChooseOption(idx)}
                     aria-label={`Pilihan ${OPTION_LETTERS[idx]}: ${optWord.acehnese_text}`}
-                    className={`relative flex min-h-36 flex-col items-center justify-center gap-2 rounded-[1.75rem] px-4 py-6 text-center transition duration-200 focus-visible:ring-4 focus-visible:ring-[#14532D] focus-visible:outline-none sm:min-h-44 ${idx === 2 ? "col-span-2 lg:col-span-1" : ""} ${cardStyle}`}
+                    className={`relative flex min-h-32 flex-col items-center justify-center gap-2 rounded-[1.75rem] px-4 py-6 text-center transition duration-200 focus-visible:ring-4 focus-visible:ring-[#14532D] focus-visible:outline-none sm:min-h-44 ${idx === 2 ? "col-span-2 lg:col-span-1" : ""} ${cardStyle}`}
                   >
                     <span className="absolute top-4 left-5 font-mono text-sm font-bold opacity-80">
                       {OPTION_LETTERS[idx]}
@@ -297,7 +297,7 @@ export default function WordGameSection() {
                     ) : isWrongTried ? (
                       <XCircle className="h-8 w-8" aria-hidden="true" />
                     ) : null}
-                    <span className="font-display text-3xl font-medium break-words sm:text-4xl">
+                    <span className="font-display text-2xl font-medium break-words sm:text-4xl">
                       {optWord.acehnese_text}
                     </span>
                   </button>

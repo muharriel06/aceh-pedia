@@ -70,7 +70,7 @@ export default function SiteNav() {
           </span>
         </Link>
 
-        <div className="order-3 flex w-full items-center gap-x-5 overflow-x-auto sm:order-none sm:w-auto">
+        <div className="order-3 flex w-full items-center gap-x-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-x-5 sm:order-none sm:w-auto">
           {NAV_LINKS.map((link) => {
             const isActive = activeId === link.id;
             return (

@@ -35,7 +35,7 @@ export default function HomePage() {
         <section
           id="tentang"
           aria-labelledby="tentang-heading"
-          className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden px-4 py-16 sm:px-10"
+          className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden px-4 py-12 sm:px-10 sm:py-16"
         >
           {/* Ilustrasi rencong sebagai latar parallax */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -76,13 +76,13 @@ export default function HomePage() {
                 <a
                   key={item.label}
                   href={item.href}
-                  className={`group relative overflow-hidden rounded-[1.75rem] p-6 transition duration-200 hover:-translate-y-1 hover:shadow-[6px_6px_0_rgba(74,46,27,0.3)] ${item.bg}`}
+                  className={`group relative overflow-hidden rounded-[1.5rem] p-5 transition sm:rounded-[1.75rem] sm:p-6 duration-200 hover:-translate-y-1 hover:shadow-[6px_6px_0_rgba(74,46,27,0.3)] ${item.bg}`}
                 >
                   <span
                     aria-hidden="true"
                     className="absolute -top-6 -right-6 h-20 w-20 rounded-full bg-white/35 transition duration-300 group-hover:scale-125"
                   />
-                  <span className="font-display relative block text-5xl font-medium text-[#14532D] transition group-hover:text-[#A31621]">
+                  <span className="font-display relative block text-4xl sm:text-5xl font-medium text-[#14532D] transition group-hover:text-[#A31621]">
                     {item.value}
                   </span>
                   <span className="relative mt-1 block text-sm font-semibold text-[#57493A]">

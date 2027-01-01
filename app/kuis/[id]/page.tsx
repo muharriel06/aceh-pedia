@@ -119,7 +119,7 @@ export default function QuizPage() {
             <p className="font-display text-lg text-[#A31621] italic">
               Kuis {quiz.category}
             </p>
-            <h1 className="font-display mt-1 text-5xl leading-[1.02] font-medium tracking-tight text-[#14532D] sm:text-6xl">
+            <h1 className="font-display mt-1 text-4xl leading-[1.02] font-medium tracking-tight text-[#14532D] sm:text-6xl">
               {quiz.title}
             </h1>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -132,7 +132,7 @@ export default function QuizPage() {
 
           <div className="lg:col-span-8">
             {!started ? (
-              <div className="rounded-[2rem] border border-[#4A2E1B]/30 bg-[#FFFDF7] px-6 py-16 text-center">
+              <div className="rounded-[2rem] border border-[#4A2E1B]/30 bg-[#FFFDF7] px-5 py-12 sm:px-6 sm:py-16 text-center">
                 <p aria-hidden="true" className="font-hand -rotate-2 text-2xl text-[#A31621]">
                   siap? jak ta meuen!
                 </p>
@@ -231,7 +231,7 @@ export default function QuizPage() {
                         onClick={() => choose(idx)}
                         disabled={isCorrect || showWrong}
                         aria-label={`Pilihan ${String.fromCharCode(65 + idx)}: ${option}`}
-                        className={`relative flex min-h-36 flex-col items-center justify-center gap-2 rounded-[1.75rem] px-4 py-6 text-center transition duration-200 focus-visible:ring-4 focus-visible:ring-[#14532D] focus-visible:outline-none sm:min-h-44 ${idx === 2 ? "col-span-2 lg:col-span-1" : ""} ${
+                        className={`relative flex min-h-32 flex-col items-center justify-center gap-2 rounded-[1.75rem] px-4 py-6 text-center transition duration-200 focus-visible:ring-4 focus-visible:ring-[#14532D] focus-visible:outline-none sm:min-h-44 ${idx === 2 ? "col-span-2 lg:col-span-1" : ""} ${
                           showCorrect
                             ? "pop-in bg-[#14532D] text-[#F7F0DF] ring-4 ring-[#E9B44C]"
                             : showWrong

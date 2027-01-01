@@ -62,7 +62,7 @@ export default function DictionarySection() {
       id="kamus"
       ref={sectionRef}
       aria-labelledby="kamus-heading"
-      className="relative left-1/2 w-screen -translate-x-1/2 px-4 py-16 sm:px-10"
+      className="relative left-1/2 w-screen -translate-x-1/2 px-4 py-12 sm:px-10 sm:py-16"
     >
       <div className="reveal flex flex-col gap-6 border-t border-[#4A2E1B]/25 pt-10 lg:flex-row lg:items-end lg:justify-between">
         <div>
@@ -172,7 +172,7 @@ export default function DictionarySection() {
               return (
                 <article
                   key={word.id}
-                  className={`group relative overflow-hidden rounded-[1.75rem] p-5 transition duration-200 hover:-translate-y-1 hover:shadow-[6px_6px_0_rgba(74,46,27,0.3)] sm:p-6 ${CARD_COLORS[index % CARD_COLORS.length]}`}
+                  className={`group relative overflow-hidden rounded-[1.5rem] p-4 transition sm:rounded-[1.75rem] duration-200 hover:-translate-y-1 hover:shadow-[6px_6px_0_rgba(74,46,27,0.3)] sm:p-6 ${CARD_COLORS[index % CARD_COLORS.length]}`}
                 >
                   <span
                     aria-hidden="true"
@@ -184,7 +184,7 @@ export default function DictionarySection() {
                         {category?.name ?? "Umum"}
                       </span>
                     )}
-                    <h3 className="font-display mt-3 text-3xl font-medium break-words text-[#14532D] transition duration-200 group-hover:text-[#A31621] sm:text-4xl">
+                    <h3 className="font-display mt-3 text-2xl font-medium break-words text-[#14532D] transition duration-200 group-hover:text-[#A31621] sm:text-4xl">
                       {word.acehnese_text}
                     </h3>
                     <p className="mt-1 text-sm break-words text-[#57493A] italic">

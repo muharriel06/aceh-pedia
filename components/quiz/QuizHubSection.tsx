@@ -189,7 +189,7 @@ export default function QuizHubSection() {
         ))}
 
         <div className="hero-content relative mx-auto flex w-full max-w-3xl flex-col items-center px-4 pt-14 text-center sm:pt-20">
-          <h2 className="font-display text-5xl leading-[1.02] font-medium tracking-tight text-[#0E3B2E] sm:text-6xl lg:text-7xl">
+          <h2 className="font-display text-[2.65rem] leading-[1.02] font-medium tracking-tight text-[#0E3B2E] sm:text-6xl lg:text-7xl">
             <span className="block overflow-hidden pb-1">
               <span className="hero-line block">Buka Pintunya,</span>
             </span>
@@ -280,7 +280,7 @@ export default function QuizHubSection() {
 
       <div className="reveal relative left-1/2 mt-14 flex w-screen -translate-x-1/2 flex-wrap items-end justify-between gap-4 border-t border-[#4A2E1B]/25 px-4 pt-8 sm:px-10">
         <div>
-          <h3 className="font-display text-5xl font-medium tracking-tight text-[#14532D]">
+          <h3 className="font-display text-4xl font-medium tracking-tight text-[#14532D] sm:text-5xl">
             {selectedCategory === "Semua"
               ? "Pilih Tema Kuis"
               : `Kuis Tema ${selectedCategory}`}
@@ -335,7 +335,7 @@ export default function QuizHubSection() {
                   className="absolute bottom-16 left-24 h-16 w-16 rounded-full bg-white/20"
                 />
 
-                <span className="relative flex h-full max-w-[64%] flex-col p-6">
+                <span className="relative flex h-full max-w-[64%] flex-col p-5 sm:p-6">
                   {doneInfo && (
                     <span
                       className={`mb-3 w-fit -rotate-3 border-2 px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.18em] uppercase ${

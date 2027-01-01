@@ -47,7 +47,7 @@ export default function HistoryShowcaseSection() {
       id="sejarah"
       ref={sectionRef}
       aria-labelledby="sejarah-heading"
-      className="relative left-1/2 w-screen -translate-x-1/2 px-4 py-16 sm:px-10"
+      className="relative left-1/2 w-screen -translate-x-1/2 px-4 py-12 sm:px-10 sm:py-16"
     >
       <div className="reveal-left flex flex-wrap items-end justify-between gap-4 border-t border-[#4A2E1B]/25 pt-10">
         <div>
@@ -87,7 +87,7 @@ export default function HistoryShowcaseSection() {
               style={{
                 background: `linear-gradient(160deg, ${poster.accentFrom}, ${poster.accentTo})`,
               }}
-              className="relative flex aspect-[4/5] w-full flex-col justify-end overflow-hidden rounded-t-[5rem] rounded-b-[1.75rem] border border-[#B8893E]/60 p-5 transition duration-300 group-hover:-translate-y-1.5 group-hover:border-[#A31621] group-hover:shadow-[8px_8px_0_rgba(20,83,45,0.2)] group-focus-visible:ring-2 group-focus-visible:ring-[#A31621]"
+              className="relative flex aspect-[4/5] w-full flex-col justify-end overflow-hidden rounded-t-[3.5rem] rounded-b-[1.5rem] border border-[#B8893E]/60 p-4 sm:rounded-t-[5rem] sm:rounded-b-[1.75rem] sm:p-5 transition duration-300 group-hover:-translate-y-1.5 group-hover:border-[#A31621] group-hover:shadow-[8px_8px_0_rgba(20,83,45,0.2)] group-focus-visible:ring-2 group-focus-visible:ring-[#A31621]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -101,7 +101,7 @@ export default function HistoryShowcaseSection() {
                 className="absolute inset-0 bg-gradient-to-t from-[#14100C]/85 via-transparent to-[#14100C]/25"
               />
               <div className="relative">
-                <p className="font-display text-4xl font-medium text-[#E9B44C] transition duration-300 group-hover:translate-x-1">
+                <p className="font-display text-3xl font-medium text-[#E9B44C] sm:text-4xl transition duration-300 group-hover:translate-x-1">
                   {String(poster.order).padStart(2, "0")}
                 </p>
                 <h3 className="font-display mt-1 text-xl leading-tight font-medium text-[#F7F0DF] sm:text-2xl">

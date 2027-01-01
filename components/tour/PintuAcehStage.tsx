@@ -1220,7 +1220,7 @@ export default function PintuAcehStage() {
             )}
 
             {hoverTitle && !isFocused && (
-              <div className="modal-in pointer-events-none absolute bottom-20 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#E9B44C]/60 bg-[#0F171E]/90 px-4 py-2 text-sm font-semibold whitespace-nowrap text-[#F2ECE2] shadow-xl backdrop-blur-md">
+              <div className="modal-in pointer-events-none absolute bottom-20 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#E9B44C]/60 bg-[#0F171E]/90 max-w-[calc(100vw-2rem)] px-4 py-2 text-center text-sm font-semibold text-[#F2ECE2] shadow-xl backdrop-blur-md">
                 <MousePointerClick className="h-4 w-4 text-[#E9B44C]" />
                 Klik untuk membuka {hoverTitle}
               </div>
