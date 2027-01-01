@@ -1,4 +1,4 @@
-export type QuestionType = "visual" | "audio";
+export type QuestionType = "visual";
 
 export type Category = {
   id: string;
@@ -9,7 +9,6 @@ export type Word = {
   id: string;
   indonesian_text: string;
   acehnese_text: string;
-  audio_url: string;
   image_url: string | null;
   category_id: string;
   tour_order: number | null;
@@ -202,7 +201,6 @@ export const WORDS: Word[] = RAW_CATEGORIES.flatMap((cat) => {
       id: slugify(indonesian),
       indonesian_text: indonesian,
       acehnese_text: acehnese,
-      audio_url: `/audio/${slugify(acehnese)}.mp3`,
       image_url:
         tourOrder === null
           ? null
